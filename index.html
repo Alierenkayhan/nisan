@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nişan davetiyesi</title>
+<meta name="claude:search" content="Üç boyutlu, kaydırdıkça hareket eden bir nişan davetiyesi sayfası. Mühürlü bir zarfa dokunulunca açılır; kırmızı kurdeleyle bağlı, üzerine isim kazınmış iki altın alyans sayfa kaydırıldıkça birbirine geçer, ekrana dokununca kalpler saçılır. Altında çiftin fotoğrafı ve yana kayan fotoğraf galerisi, geri sayım, mekan, takvime ekleme, ulaşım bağlantıları, katılım bildirimi formu, şarkı ve paylaşma düğmeleri bulunur. Koyu gece yeşili zemin, altın ve fildişi yazılar. Engagement invitation, save the date, three.js.">
+<meta name="theme-color" content="#0b1a19">
+<!-- Bağlantı önizlemesi (WhatsApp vb.). İsim/tarih değişirse burayı da güncelleyin. -->
+<meta name="description" content="Elif &amp; Ali Eren nişanlanıyor. 23 Ocak 2027, Cumartesi. Sizi de aramızda görmek isteriz.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Elif &amp; Ali Eren • Nişan davetiyesi">
+<meta property="og:description" content="23 Ocak 2027, Cumartesi. Sizi de aramızda görmek isteriz.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+/* Yerleşim fikri: iki isim karşı köşelerde, aralarında kurdeleyle bağlı alyanslar.
+   Sahne sabit durur, içerik üstünden kayar. Tek tema: gece bahçesi. */
+:root {
+  --night: #0b1a19;        /* zemin */
+  --night-2: #12302c;      /* zemin, aydınlık bölge */
+  --ivory: #f3ecdd;        /* ana yazı */
+  --mist: #a9bdb4;         /* ikincil yazı */
+  --gold: #e2c078;         /* vurgu */
+  --ribbon: #c2203a;       /* nişan kurdelesi */
+  --panel: rgba(13, 32, 30, .74);
+  --line: rgba(226, 192, 120, .28);
+  --display: "Bodoni Moda", "Didot", "Bodoni MT", "Playfair Display", Georgia, serif;
+  --body: "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  background:
+    radial-gradient(90vmax 70vmax at 78% 8%, rgba(46, 96, 84, .55), transparent 60%),
+    radial-gradient(80vmax 60vmax at 10% 95%, rgba(110, 38, 52, .30), transparent 60%),
+    var(--night);
+  background-attachment: fixed;
+  color: var(--ivory);
+  font-family: var(--body);
+  font-weight: 300;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#scene {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  display: block;
+}
+main { position: relative; z-index: 1; }
+
+.label {
+  font-size: .74rem; font-weight: 500;
+  letter-spacing: .32em; text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ---------- 1. Açılış ---------- */
+.hero {
+  min-height: 100vh; min-height: 100svh;
+  display: grid; grid-template-rows: auto auto 1fr auto auto;
+  gap: 1rem;
+  padding: clamp(1.1rem, 3vw, 2.2rem) clamp(1.1rem, 4vw, 3.5rem);
+}
+.hero-top, .hero-bottom {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 1rem; flex-wrap: wrap;
+}
+.hero-top .when { color: var(--mist); letter-spacing: .18em; font-size: .8rem; text-transform: uppercase; }
+.name {
+  font-family: var(--display);
+  font-style: italic; font-weight: 400;
+  font-size: clamp(3.6rem, 15vw, 9rem);
+  line-height: .95; letter-spacing: -.02em;
+  text-wrap: balance;
+  animation: rise 1.4s cubic-bezier(.2,.7,.2,1) both;
+}
+.hero-top { grid-row: 1; }
+.name.first { grid-row: 2; }
+.name.second { grid-row: 4; text-align: right; animation-delay: .25s; }
+.hero-bottom { grid-row: 5; }
+.name .amp { color: var(--gold); font-size: .55em; margin-right: .18em; vertical-align: .12em; }
+.hero-bottom .verb {
+  font-family: var(--display); font-style: italic;
+  font-size: clamp(1.3rem, 3.4vw, 2rem); color: var(--gold);
+}
+.hero-bottom { padding-right: 3.6rem; }
+.hero-bottom .hint { color: var(--mist); font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; }
+.hint::after { content: "↓"; display: inline-block; margin-left: .6em; animation: nudge 2.2s ease-in-out infinite; }
+@keyframes rise { from { opacity: .0; transform: translateY(.35em); } to { opacity: 1; transform: none; } }
+@keyframes nudge { 50% { transform: translateY(.3em); } }
+
+/* ---------- 2. Alyans sahnesi ---------- */
+.stage { height: 260vh; position: relative; }
+.stage-pin {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: clamp(1.5rem, 6vh, 4rem) 1.25rem;
+  text-align: center;
+}
+.stage-pin p {
+  font-family: var(--display); font-style: italic;
+  font-size: clamp(1.5rem, 4.6vw, 2.6rem); line-height: 1.25;
+  max-width: 18ch; text-wrap: balance;
+  opacity: calc(.35 + .65 * var(--lock, 0));
+  transform: translateY(calc((1 - var(--lock, 0)) * 14px));
+}
+
+/* ---------- 3. Bilgiler ---------- */
+.info {
+  padding: 2rem clamp(1.1rem, 4vw, 3.5rem) 4rem;
+  display: grid; gap: clamp(2.5rem, 6vw, 4.5rem);
+  max-width: 46rem;
+}
+@media (min-width: 900px) { .info { margin-left: clamp(0rem, 6vw, 7rem); } }
+
+.photo-wrap { perspective: 900px; width: min(100%, 21rem); }
+.photo {
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--gold); border-radius: 999px 999px 3px 3px;
+  padding: .5rem;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.7);
+  -webkit-user-select: none; user-select: none;
+}
+.photo img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 28%;
+  border-radius: 999px 999px 1px 1px;
+  -webkit-touch-callout: none; pointer-events: none;
+}
+.date-block { display: grid; gap: .5rem; }
+.date-block .big {
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(2.6rem, 9vw, 5.2rem); line-height: 1; letter-spacing: -.01em;
+}
+.date-block .sub { color: var(--mist); letter-spacing: .14em; text-transform: uppercase; font-size: .9rem; }
+
+.countdown {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.countdown div { padding: 1.1rem .25rem; text-align: center; }
+.countdown div + div { border-left: 1px solid var(--line); }
+.countdown b {
+  display: block; font-family: var(--display); font-weight: 400;
+  font-size: clamp(2rem, 8vw, 3.6rem); line-height: 1.05;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.countdown small { color: var(--mist); font-size: .7rem; letter-spacing: .24em; text-transform: uppercase; }
+.countdown .done { grid-column: 1 / -1; font-family: var(--display); font-style: italic; font-size: 1.8rem; padding: 1.4rem; }
+
+.panel {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  display: grid; gap: 1rem;
+}
+.panel h2 {
+  font-family: var(--display); font-weight: 400; font-style: italic;
+  font-size: clamp(1.6rem, 4.5vw, 2.1rem); line-height: 1.15; text-wrap: balance;
+}
+.panel p { color: var(--mist); max-width: 60ch; }
+.panel p strong { color: var(--ivory); font-weight: 400; }
+
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.btn {
+  font: inherit; font-weight: 400; font-size: .95rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.9rem; padding: .55rem 1.2rem;
+  color: var(--night); background: var(--gold);
+  border: 1px solid var(--gold); border-radius: 999px;
+  text-decoration: none; cursor: pointer;
+  transition: transform .2s, background .2s, color .2s;
+}
+.btn.quiet { background: transparent; color: var(--gold); }
+.btn:hover { transform: translateY(-2px); background: var(--ivory); border-color: var(--ivory); color: var(--night); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+
+form { display: grid; gap: .9rem; }
+.field { display: grid; gap: .35rem; }
+.field label { font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: var(--mist); }
+input[type=text], select, textarea {
+  font: inherit; color: var(--ivory);
+  background: rgba(0,0,0,.25);
+  border: 1px solid var(--line); border-radius: 2px;
+  padding: .7rem .8rem; min-height: 2.9rem; width: 100%;
+}
+textarea { resize: vertical; line-height: 1.4; }
+.msg { min-height: 1.4em; color: #f0a3a3; font-size: .95rem; }
+.thanks { font-family: var(--display); font-style: italic; font-size: 1.4rem; color: var(--gold); }
+
+/* ---------- Galeri ---------- */
+.gallery { padding: 1rem 0 2.5rem; display: grid; gap: .5rem; }
+.gallery-head {
+  display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap;
+  padding: 0 clamp(1.1rem, 4vw, 3.5rem);
+}
+@media (min-width: 900px) { .gallery-head { padding-left: calc(clamp(1.1rem, 4vw, 3.5rem) + clamp(0rem, 6vw, 7rem)); } }
+.gallery-head h2 {
+  font-family: var(--display); font-style: italic; font-weight: 400;
+  font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.1; margin-top: .4rem;
+}
+.gallery-nav { display: flex; gap: .5rem; }
+.round {
+  font: inherit; font-size: 1.1rem; width: 2.9rem; height: 2.9rem;
+  border-radius: 50%; border: 1px solid var(--gold); background: transparent; color: var(--gold);
+  cursor: pointer; transition: background .2s, color .2s;
+}
+.round:hover { background: var(--gold); color: var(--night); }
+.track {
+  display: flex; gap: 1rem; overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 1.2rem clamp(1.1rem, 4vw, 3.5rem) 1.5rem;
+  scroll-padding-inline: clamp(1.1rem, 4vw, 3.5rem);
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.track figure {
+  flex: none; scroll-snap-align: start;
+  height: clamp(15rem, 50vh, 25rem);
+  border: 1px solid var(--line); padding: .35rem; background: rgba(0,0,0,.25);
+  transition: transform .4s cubic-bezier(.2,.7,.2,1);
+}
+.track figure:nth-child(odd) { transform: rotate(-1.2deg); }
+.track figure:nth-child(even) { transform: rotate(1deg) translateY(.4rem); }
+.track figure:hover { transform: none; }
+.track img {
+  display: block; height: 100%; width: auto; max-width: 84vw; object-fit: cover;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+
+/* ---------- Hikaye / program / iletişim listeleri ---------- */
+.steps { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.steps li { display: grid; gap: .15rem; padding-left: 1rem; border-left: 1px solid var(--gold); }
+.steps .when { color: var(--gold); font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; }
+.steps .what { font-family: var(--display); font-size: 1.25rem; }
+.steps a { color: var(--ivory); }
+
+/* ---------- Açılış zarfı ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 30;
+  display: grid; place-content: center; justify-items: center; gap: 1.6rem;
+  padding: 1.25rem; text-align: center;
+  background:
+    radial-gradient(80vmax 60vmax at 50% 30%, rgba(46, 96, 84, .6), transparent 65%),
+    var(--night);
+  transition: opacity .9s ease .75s, visibility 0s linear 1.7s;
+}
+.intro.open { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro .who { font-family: var(--display); font-style: italic; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.05; }
+.intro .tap { color: var(--mist); font-size: .8rem; letter-spacing: .24em; text-transform: uppercase; }
+.env {
+  position: relative; display: block;
+  width: min(82vw, 25rem); aspect-ratio: 3 / 2;
+  border: 0; padding: 0; background: #d9cdb4; border-radius: 4px; cursor: pointer;
+  perspective: 1000px;
+  box-shadow: 0 40px 70px -30px rgba(0,0,0,.8);
+  transition: transform .5s cubic-bezier(.2,.7,.2,1);
+}
+.env:hover { transform: translateY(-4px) rotate(-1deg); }
+.env .pocket {
+  position: absolute; inset: 0; border-radius: 4px;
+  background: linear-gradient(#efe6d2, #e6dbc3);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.env .flap {
+  position: absolute; inset: 0; border-radius: 4px;
+  background: linear-gradient(#f6eedd, #e9dfc8);
+  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  transform-origin: 50% 0; transition: transform .8s cubic-bezier(.3,.6,.2,1);
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.25));
+  backface-visibility: hidden;
+}
+.env .seal {
+  position: absolute; left: 50%; top: 60%; width: 4.2rem; height: 4.2rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0465c, var(--ribbon) 55%, #8d1226);
+  color: #f6dcc0; font-family: var(--display); font-style: italic; font-size: 1.25rem;
+  display: grid; place-items: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 0 0 3px rgba(255,255,255,.12);
+  transition: opacity .35s, transform .5s;
+}
+.intro.open .flap { transform: rotateX(178deg); }
+.intro.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+
+/* ---------- Şarkı ---------- */
+.music {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 20;
+  display: grid; justify-items: end; gap: .5rem;
+}
+.music .btn { width: 2.9rem; height: 2.9rem; min-height: 0; padding: 0; font-size: 1.15rem; box-shadow: 0 10px 24px -10px rgba(0,0,0,.8); }
+.music-panel {
+  background: var(--panel); border: 1px solid var(--line); padding: .4rem;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  display: grid; gap: .3rem; font-size: .8rem;
+}
+.music-panel iframe { display: block; width: 15rem; max-width: 70vw; aspect-ratio: 16 / 9; border: 0; }
+.music-panel a { color: var(--gold); }
+
+footer {
+  padding: 2rem clamp(1.1rem, 4vw, 3.5rem) 3rem;
+  color: var(--mist); font-size: .85rem; max-width: 46rem;
+  display: grid; gap: .7rem;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 900px) { footer { margin-left: clamp(0rem, 6vw, 7rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .name, .hint::after { animation: none; }
+  .photo { transition: none; transform: none; }
+  .intro, .env .flap, .env .seal, .track figure { transition-duration: .01s; transition-delay: 0s; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<main>
+  <!-- 1. Açılış -->
+  <section class="hero">
+    <div class="hero-top">
+      <span class="label">Nişan davetiyesi</span>
+      <span class="when" data-f="dateShort"></span>
+    </div>
+    <h1 class="name first"><span data-f="first"></span></h1>
+    <p class="name second" role="presentation"><span class="amp">&amp;</span><span data-f="second"></span></p>
+    <div class="hero-bottom">
+      <span class="verb">nişanlanıyor</span>
+      <span class="hint">Kaydırın</span>
+    </div>
+  </section>
+
+  <!-- 2. Alyanslar birbirine geçer -->
+  <section class="stage" id="stage" aria-label="Alyanslar">
+    <div class="stage-pin">
+      <span class="label">İki yüzük, tek söz</span>
+      <p>Bu mutlu günümüzde sizleri de aramızda görmek isteriz.</p>
+    </div>
+  </section>
+
+  <!-- 3. Bilgiler -->
+  <section class="info">
+    <div class="photo-wrap">
+      <figure class="photo" id="photo"><img src="photo.jpg" id="photo-img" alt="" width="1000" height="1333" draggable="false"></figure>
+    </div>
+
+    <div class="date-block">
+      <span class="label" data-f="weekday"></span>
+      <span class="big" data-f="dateLong"></span>
+      <span class="sub" id="time-line">Saat <span data-f="time"></span></span>
+    </div>
+
+    <div class="countdown" id="countdown" aria-label="Nişana kalan süre">
+      <div><b id="cd-d">00</b><small>Gün</small></div>
+      <div><b id="cd-h">00</b><small>Saat</small></div>
+      <div><b id="cd-m">00</b><small>Dakika</small></div>
+      <div><b id="cd-s">00</b><small>Saniye</small></div>
+    </div>
+  </section>
+
+  <!-- Galeri -->
+  <section class="gallery" aria-label="Fotoğraflar">
+    <div class="gallery-head">
+      <div>
+        <span class="label">Biz</span>
+        <h2>Birlikte biriktirdiklerimiz</h2>
+      </div>
+      <div class="gallery-nav">
+        <button class="round" type="button" id="gal-prev" aria-label="Önceki fotoğraflar">←</button>
+        <button class="round" type="button" id="gal-next" aria-label="Sonraki fotoğraflar">→</button>
+      </div>
+    </div>
+    <div class="track" id="track" tabindex="0" aria-label="Fotoğraf şeridi, ok tuşlarıyla kaydırılır">
+        <figure><img src="gallery/g01.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 1" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g02.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 2" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g03.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 3" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g04.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 4" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g05.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 5" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g06.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 6" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g07.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 7" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g08.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 8" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g09.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 9" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g10.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 10" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g11.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 11" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g12.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 12" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g13.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 13" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g14.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 14" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g15.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 15" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g16.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 16" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g17.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 17" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g18.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 18" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g19.jpg" width="675" height="900" alt="Elif ve Ali Eren, fotoğraf 19" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g20.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 20" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g21.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 21" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g22.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 22" loading="lazy" draggable="false"></figure>
+        <figure><img src="gallery/g23.jpg" width="1200" height="900" alt="Elif ve Ali Eren, fotoğraf 23" loading="lazy" draggable="false"></figure>
+    </div>
+  </section>
+
+  <section class="info">
+    <div class="panel" id="story" hidden>
+      <span class="label">Hikayemiz</span>
+      <h2>Buraya nasıl geldik?</h2>
+      <ol class="steps" id="story-list"></ol>
+    </div>
+
+    <div class="panel">
+      <span class="label">Mekan</span>
+      <h2 data-f="venue"></h2>
+      <p data-f="address"></p>
+      <div class="actions" id="venue-actions">
+        <a class="btn" id="map-btn" target="_blank" rel="noopener noreferrer">Konumu haritada aç</a>
+      </div>
+    </div>
+
+    <div class="panel" id="program" hidden>
+      <span class="label">Günün akışı</span>
+      <h2>Program</h2>
+      <ol class="steps" id="program-list"></ol>
+    </div>
+
+    <div class="panel">
+      <span class="label">Takvim</span>
+      <h2>Günü takviminize ekleyin</h2>
+      <p data-f="whenLine"></p>
+      <div class="actions">
+        <a class="btn" id="ics-btn" download="nisan.ics" hidden>Takvime ekle (iPhone / Android)</a>
+        <a class="btn quiet" id="gcal-btn" target="_blank" rel="noopener noreferrer">Google Takvim (web)</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="label">Ulaşım ve otopark</span>
+      <h2>Nasıl gelinir?</h2>
+      <p id="transport-text"></p>
+      <div class="actions" id="transport-actions">
+        <a class="btn" id="dir-btn" target="_blank" rel="noopener noreferrer">Yol tarifi</a>
+        <a class="btn quiet" id="park-btn" target="_blank" rel="noopener noreferrer">Yakındaki otoparklar</a>
+        <a class="btn quiet" id="yandex-btn" target="_blank" rel="noopener noreferrer">Yandex Haritalar</a>
+        <a class="btn quiet" id="apple-btn" target="_blank" rel="noopener noreferrer">Apple Haritalar</a>
+      </div>
+    </div>
+
+    <div class="panel" id="rsvp">
+      <span class="label">Katılım bildirimi</span>
+      <h2>Gelip gelemeyeceğinizi bize bildirir misiniz?</h2>
+      <form id="rsvp-form" novalidate>
+        <div class="field">
+          <label for="rsvp-name">Ad soyad</label>
+          <input type="text" id="rsvp-name" autocomplete="name" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="rsvp-count">Kişi sayısı</label>
+          <select id="rsvp-count">
+            <option value="1">1 kişi</option>
+            <option value="2">2 kişi</option>
+            <option value="3">3 kişi</option>
+            <option value="4">4 kişi</option>
+            <option value="5">5 kişi</option>
+            <option value="6+">6 ve üzeri</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rsvp-note">Bize notunuz (isteğe bağlı)</label>
+          <textarea id="rsvp-note" rows="2" maxlength="200"></textarea>
+        </div>
+        <div class="msg" id="rsvp-msg" role="alert"></div>
+        <div class="actions">
+          <button class="btn" type="button" id="rsvp-yes">Geliyorum</button>
+          <button class="btn quiet" type="button" id="rsvp-no">Gelemiyorum</button>
+        </div>
+      </form>
+      <p class="thanks" id="rsvp-thanks" role="status" hidden></p>
+    </div>
+
+    <div class="panel" id="contacts" hidden>
+      <span class="label">İletişim</span>
+      <h2>Sorularınız için</h2>
+      <ul class="steps" id="contacts-list"></ul>
+    </div>
+
+    <div class="panel">
+      <span class="label">Paylaş</span>
+      <h2>Davetiyeyi sevdiklerinize iletin</h2>
+      <div class="actions">
+        <a class="btn" id="wa-btn" target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="label">Bilgilendirme</span>
+    <p>Bu sayfa <span data-f="couple"></span> çiftinin nişan davetiyesidir ve yalnızca davetli misafirlere özeldir.</p>
+    <p>Katılım formunda paylaştığınız ad-soyad, kişi sayısı ve not bilgisi yalnızca nişan organizasyonunun planlanması (katılım ve ikram sayısı) amacıyla kullanılır; üçüncü kişilerle paylaşılmaz ve etkinlikten sonra silinir. Bilgiler Google Sheets üzerinde saklanır. Silinmesini istemeniz halinde bize ulaşabilirsiniz.</p>
+    <p>Bu sayfada çerez veya takip aracı kullanılmaz; yalnızca şarkı çalarken oynatıcı YouTube'dan yüklenir. Tarih, saat ve adres bilgilerinde bir değişiklik olması halinde davetliler ayrıca bilgilendirilir.</p>
+  </footer>
+</main>
+
+<!-- ============ AYARLAR + sayfa mantığı ============ -->
+<script>
+/* Davetiyenin tüm bilgileri burada. Sadece bu bloğu düzenlemeniz yeterli. */
+const INVITE = {
+  first: "Elif",
+  second: "Ali Eren",
+  date: "2027-01-23",                         // nişan günü
+  time: "",                                   // saat belli olunca yazın, örn. "19:00" (boşsa gösterilmez)
+  hours: 3,                                   // takvim kaydının süresi
+  venue: "",                                  // mekan adı (boşsa "yakında duyurulacak" yazar)
+  address: "",                                // açık adres
+  transportNote: "",                          // ulaşım notu, örn. "M12 metro hattıyla gelebilirsiniz."
+  siteUrl: "",                                // sitenin adresi (WhatsApp paylaşımında kullanılır; boşsa sayfanın kendi adresi)
+  songId: "mpohX_R0f2I",                      // şarkımız: YouTube video kimliği
+  songFile: "",                               // elinizde şarkının dosyası varsa adı, örn. "sarki.mp3" (YouTube yerine bu çalar)
+  // Doldurunca sayfada kendiliğinden görünür; boş kalırsa bölüm hiç çıkmaz.
+  story: [
+    { when: "İBB Beyoğlu", what: "Tanıştık", text: "Hikayemiz İBB Beyoğlu'nda başladı." },
+    { when: "Mükellef Karaköy", what: "Evlenme teklifi", text: "Mükellef Karaköy'de evlenme teklifiyle devam etti." },
+    { when: "23 Ocak 2027", what: "Nişan", text: "Şimdi sıra nişanımızda." }
+  ],
+  program: [],   // örn. { when: "19:00", what: "Karşılama" }
+  contacts: [],  // örn. { what: "Elif", phone: "+90 5xx xxx xx xx" }
+  // Katılım formu için Google Apps Script web uygulaması adresi (…/exec). Boşsa form gönderim yapmaz.
+  rsvpUrl: ""
+};
+
+(function () {
+  const start = new Date(INVITE.date + "T" + (INVITE.time || "00:00") + ":00+03:00");
+  const tz = { timeZone: "Europe/Istanbul" };
+  const fmt = (o) => new Intl.DateTimeFormat("tr-TR", Object.assign({}, tz, o)).format(start);
+  const couple = INVITE.first + " & " + INVITE.second;
+  const values = {
+    first: INVITE.first, second: INVITE.second, couple: couple,
+    venue: INVITE.venue || "Mekan yakında duyurulacak",
+    address: INVITE.venue ? INVITE.address : "Yer belli olunca bu sayfada paylaşacağız.",
+    weekday: fmt({ weekday: "long" }),
+    dateLong: fmt({ day: "numeric", month: "long", year: "numeric" }),
+    dateShort: fmt({ day: "2-digit", month: "2-digit", year: "numeric" }),
+    time: fmt({ hour: "2-digit", minute: "2-digit" })
+  };
+  values.whenLine = values.dateLong + ", " + values.weekday + (INVITE.time ? ", " + values.time : "");
+  document.getElementById("photo-img").alt = INVITE.first + " ve " + INVITE.second;
+  document.querySelectorAll("[data-f]").forEach((el) => { el.textContent = values[el.dataset.f] || ""; });
+  document.title = couple + " nişan davetiyesi";
+  if (!INVITE.time) document.getElementById("time-line").hidden = true;
+
+  /* Geri sayım */
+  const cd = document.getElementById("countdown");
+  const pad = (n) => String(n).padStart(2, "0");
+  function tick() {
+    const left = start.getTime() - Date.now();
+    if (left <= 0) { cd.innerHTML = '<div class="done">Mutlu günümüz geldi!</div>'; return false; }
+    document.getElementById("cd-d").textContent = pad(Math.floor(left / 864e5));
+    document.getElementById("cd-h").textContent = pad(Math.floor(left % 864e5 / 36e5));
+    document.getElementById("cd-m").textContent = pad(Math.floor(left % 36e5 / 6e4));
+    document.getElementById("cd-s").textContent = pad(Math.floor(left % 6e4 / 1e3));
+    return true;
+  }
+  if (tick()) { const iv = setInterval(() => { if (!tick()) clearInterval(iv); }, 1000); }
+
+  /* Harita ve takvim bağlantıları */
+  const place = [INVITE.venue, INVITE.address].filter(Boolean).join(", ");
+  const q = encodeURIComponent(place);
+  const link = (id, url) => { document.getElementById(id).href = url; };
+  const transportText = document.getElementById("transport-text");
+  if (INVITE.venue) {
+    link("map-btn", "https://www.google.com/maps/search/?api=1&query=" + q);
+    link("dir-btn", "https://www.google.com/maps/dir/?api=1&destination=" + q);
+    link("park-btn", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("otopark " + place));
+    link("yandex-btn", "https://yandex.com.tr/maps/?text=" + q);
+    link("apple-btn", "https://maps.apple.com/?q=" + q);
+    transportText.textContent = INVITE.transportNote ||
+      "Yol tarifi ve çevredeki otoparklar için aşağıdaki bağlantıları kullanabilirsiniz.";
+  } else {
+    document.getElementById("venue-actions").hidden = true;
+    document.getElementById("transport-actions").hidden = true;
+    transportText.textContent = "Mekan belli olunca yol tarifi, otopark ve harita bağlantıları burada olacak.";
+  }
+
+  const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const end = new Date(start.getTime() + INVITE.hours * 36e5);
+  const title = couple + " Nişan";
+  // Saat yoksa takvime tüm günlük kayıt olarak eklenir
+  const day = INVITE.date.replace(/-/g, "");
+  const next = new Date(Date.parse(INVITE.date) + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+  const when = INVITE.time ? stamp(start) + "/" + stamp(end) : day + "/" + next;
+  document.getElementById("gcal-btn").href =
+    "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
+    "&dates=" + when + (place ? "&location=" + q : "") + "&ctz=Europe/Istanbul";
+
+  // Takvim dosyası: gömülü önizlemelerde indirme çalışmadığı için yalnızca sayfa kendi başına açıkken gösterilir.
+  let framed = true; try { framed = window.self !== window.top; } catch (e) {}
+  if (!framed) {
+    const esc = (t) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//nisan//TR", "BEGIN:VEVENT",
+      "UID:nisan-" + stamp(start), "DTSTAMP:" + stamp(new Date()),
+      INVITE.time ? "DTSTART:" + stamp(start) : "DTSTART;VALUE=DATE:" + day,
+      INVITE.time ? "DTEND:" + stamp(end) : "DTEND;VALUE=DATE:" + next,
+      "SUMMARY:" + esc(title)].concat(place ? ["LOCATION:" + esc(place)] : [], ["END:VEVENT", "END:VCALENDAR"]).join("\r\n");
+    const a = document.getElementById("ics-btn");
+    a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+    a.hidden = false;
+  }
+
+  /* WhatsApp'ta paylaş */
+  const url = INVITE.siteUrl || (framed ? "" : location.href.split("#")[0]);
+  link("wa-btn", "https://wa.me/?text=" + encodeURIComponent(
+    couple + " nişanlanıyor! " + values.whenLine + (url ? "\n" + url : "")));
+
+  /* Fotoğraf: imleçle hafifçe eğilir, sağ tık ve sürükleme kapalı */
+  const photo = document.getElementById("photo");
+  ["contextmenu", "dragstart"].forEach((ev) => photo.addEventListener(ev, (e) => e.preventDefault()));
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = photo.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+      const dy = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+      photo.style.setProperty("--ry", (dx * 16).toFixed(2) + "deg");
+      photo.style.setProperty("--rx", (-dy * 12).toFixed(2) + "deg");
+    }, { passive: true });
+  }
+
+  /* Hikaye, program, iletişim: ayarlarda doluysa gösterilir */
+  function fillList(panelId, listId, items) {
+    if (!items || !items.length) return;
+    const list = document.getElementById(listId);
+    items.forEach((it) => {
+      const li = document.createElement("li");
+      const add = (cls, text, tag) => {
+        if (!text) return;
+        const el = document.createElement(tag || "span");
+        if (cls) el.className = cls;
+        el.textContent = text; li.appendChild(el);
+      };
+      add("when", it.when); add("what", it.what); add("", it.text, "p");
+      if (it.phone) {
+        const a = document.createElement("a");
+        a.href = "tel:" + it.phone.replace(/[^+\d]/g, ""); a.textContent = it.phone; li.appendChild(a);
+      }
+      list.appendChild(li);
+    });
+    document.getElementById(panelId).hidden = false;
+  }
+  fillList("story", "story-list", INVITE.story);
+  fillList("program", "program-list", INVITE.program);
+  fillList("contacts", "contacts-list", INVITE.contacts);
+
+  /* Galeri: oklar ve klavye */
+  const track = document.getElementById("track");
+  const slide = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: "smooth" });
+  document.getElementById("gal-prev").addEventListener("click", () => slide(-1));
+  document.getElementById("gal-next").addEventListener("click", () => slide(1));
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { slide(1); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { slide(-1); e.preventDefault(); }
+  });
+  ["contextmenu", "dragstart"].forEach((ev) => track.addEventListener(ev, (e) => e.preventDefault()));
+
+  /* Açılış zarfı */
+  (function () {
+    const intro = document.createElement("div");
+    intro.className = "intro";
+    const who = document.createElement("div"); who.className = "who"; who.textContent = couple;
+    const env = document.createElement("button");
+    env.type = "button"; env.className = "env"; env.setAttribute("aria-label", "Davetiyeyi aç");
+    ["pocket", "flap", "seal"].forEach((c) => { const el = document.createElement("span"); el.className = c; env.appendChild(el); });
+    env.lastChild.textContent = INVITE.first[0] + "&" + INVITE.second[0];
+    const tap = document.createElement("div"); tap.className = "tap"; tap.textContent = "Açmak için zarfa dokunun";
+    intro.append(who, env, tap);
+    document.body.appendChild(intro);
+    document.documentElement.style.overflow = "hidden";
+    env.addEventListener("click", () => {
+      intro.classList.add("open");
+      if (window.startSong) window.startSong();
+      document.documentElement.style.overflow = "";
+      setTimeout(() => intro.remove(), 2000);
+    });
+  })();
+
+  /* Şarkımız: zarf açılınca kendiliğinden başlar, ♪ düğmesiyle açılıp kapanır.
+     songFile doluysa o ses dosyası çalar (her cihazda güvenilir); değilse YouTube oynatıcısı açılır.
+     Gömülü önizlemede YouTube oynatıcısı yüklenemediği için düğme YouTube'a bağlantı olur. */
+  if (INVITE.songFile || INVITE.songId) {
+    const box = document.createElement("div"); box.className = "music";
+    const watch = "https://www.youtube.com/watch?v=" + INVITE.songId;
+    if (!INVITE.songFile && framed) {
+      const a = document.createElement("a");
+      a.className = "btn"; a.href = watch; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = "♪"; a.setAttribute("aria-label", "Şarkımızı YouTube'da dinle"); a.title = "Şarkımız";
+      box.appendChild(a);
+    } else {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn"; btn.title = "Şarkımız";
+      let on = false, panel = null, audio = null;
+      const show = () => { btn.textContent = on ? "■" : "♪"; btn.setAttribute("aria-label", on ? "Şarkıyı kapat" : "Şarkımızı çal"); };
+      function start() {
+        if (on) return;
+        if (INVITE.songFile) {
+          if (!audio) { audio = new Audio(INVITE.songFile); audio.loop = true; audio.volume = 0.6; }
+          audio.play().then(() => { on = true; show(); }).catch(() => {});
+          return;
+        }
+        panel = document.createElement("div"); panel.className = "music-panel";
+        const f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/" + INVITE.songId + "?autoplay=1&playsinline=1&rel=0&loop=1&playlist=" + INVITE.songId;
+        f.allow = "autoplay; encrypted-media"; f.title = "Şarkımız";
+        const a = document.createElement("a");
+        a.href = watch; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Çalmazsa oynat'a basın veya YouTube'da açın";
+        panel.append(f, a);
+        box.insertBefore(panel, btn);
+        on = true; show();
+      }
+      function stop() {
+        if (audio) audio.pause();
+        if (panel) { panel.remove(); panel = null; }
+        on = false; show();
+      }
+      btn.addEventListener("click", () => (on ? stop() : start()));
+      show();
+      box.appendChild(btn);
+      window.startSong = start;   // zarf açılınca çağrılır
+    }
+    document.body.appendChild(box);
+  }
+
+  /* Katılım bildirimi */
+  const nameEl = document.getElementById("rsvp-name");
+  const countEl = document.getElementById("rsvp-count");
+  const msg = document.getElementById("rsvp-msg");
+  const yes = document.getElementById("rsvp-yes"), no = document.getElementById("rsvp-no");
+  function send(coming) {
+    const name = nameEl.value.trim();
+    if (!name) { msg.textContent = "Lütfen adınızı yazın."; nameEl.focus(); return; }
+    if (!INVITE.rsvpUrl) { msg.textContent = "Katılım formu henüz bağlanmadı; yanıtınız kaydedilmedi."; return; }
+    msg.textContent = "";
+    yes.disabled = no.disabled = true;
+    const body = new URLSearchParams();
+    body.set("Ad Soyad", name);
+    body.set("Katılım Durumu", coming ? "Katılıyor" : "Katılmıyor");
+    body.set("Kişi Sayısı", coming ? countEl.value : "0");
+    body.set("Not", document.getElementById("rsvp-note").value.trim());
+    fetch(INVITE.rsvpUrl, { method: "POST", mode: "no-cors", body: body })
+      .then(() => {
+        document.getElementById("rsvp-form").hidden = true;
+        const t = document.getElementById("rsvp-thanks");
+        t.textContent = coming ? "Teşekkürler " + name + ", sizi aramızda görmek için sabırsızlanıyoruz."
+                               : "Teşekkürler " + name + ", haber verdiğiniz için sağ olun.";
+        t.hidden = false;
+        nameEl.value = ""; countEl.value = "1"; document.getElementById("rsvp-note").value = "";
+      })
+      .catch(() => {
+        yes.disabled = no.disabled = false;
+        msg.textContent = "Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
+      });
+  }
+  yes.addEventListener("click", () => send(true));
+  no.addEventListener("click", () => send(false));
+  document.getElementById("rsvp-form").addEventListener("submit", (e) => e.preventDefault());
+})();
+</script>
+
+<!-- ============ 3B sahne ============ -->
+<script type="module">
+const canvas = document.getElementById("scene");
+const stage = document.getElementById("stage");
+const pin = stage.querySelector(".stage-pin");
+
+try {
+  const THREE = await import("three");
+  const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const FOV = 32, CAM_Z = 8;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
+  camera.position.set(0, 0, CAM_Z);
+
+  const key = new THREE.DirectionalLight(0xfff1dc, 2.4); key.position.set(3, 5, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xff9aa8, 1.6); rim.position.set(-5, -1, -3); scene.add(rim);
+
+  /* ---------- Alyanslar: yuvarlatılmış kesitli bant ---------- */
+  const R = 1;
+  function makeRing(color, halfW, halfT) {
+    const pts = [], N = 40, e = 0.55;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      pts.push(new THREE.Vector2(R + halfT * Math.sign(c) * Math.pow(Math.abs(c), e),
+                                 halfW * Math.sign(s) * Math.pow(Math.abs(s), e)));
+    }
+    const mat = new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: 0.14, envMapIntensity: 1.35 });
+    return new THREE.Mesh(new THREE.LatheGeometry(pts, 160), mat);
+  }
+  const root = new THREE.Group(); scene.add(root);
+  const ringA = makeRing(0xf2c36b, 0.17, 0.07);   // sarı altın
+  const ringB = makeRing(0xf0b38e, 0.14, 0.065);  // rose altın
+  root.add(ringA, ringB);
+
+  /* ---------- Yüzüklere kazınmış isimler (dış ve iç yüzeyde) ---------- */
+  try { await document.fonts.load('italic 500 80px "Bodoni Moda"'); } catch (e) {}
+  const engraveDate = INVITE.date.split("-").reverse().join(".");
+  function engrave(ring, name, halfW, halfT) {
+    const h = halfW * 2 * 0.64, W = 4096, H = Math.round(W * h / (2 * Math.PI * R));
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const REPS = 4, cell = W / REPS;
+    for (let i = 0; i < REPS; i++) {
+      g.fillStyle = "rgba(58, 26, 6, .88)";
+      g.font = 'italic 500 ' + Math.round(H * 0.74) + 'px "Bodoni Moda", Georgia, serif';
+      g.fillText(name, cell * (i + 0.26), H * 0.5);
+      g.fillStyle = "rgba(58, 26, 6, .7)";
+      g.font = '500 ' + Math.round(H * 0.34) + 'px "Jost", system-ui, sans-serif';
+      g.fillText("✦   " + engraveDate.split("").join(" ") + "   ✦", cell * (i + 0.78), H * 0.52);
+    }
+    const mk = (radius, sideMode, flip) => {
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      tex.wrapS = THREE.RepeatWrapping;
+      if (flip) tex.repeat.x = -1;
+      const m = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, h, 160, 1, true),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: sideMode }));
+      ring.add(m);
+    };
+    mk(R + halfT + 0.004, THREE.FrontSide, false);
+    mk(R - halfT - 0.004, THREE.BackSide, true);
+  }
+  engrave(ringA, INVITE.first, 0.17, 0.07);
+  engrave(ringB, INVITE.second, 0.14, 0.065);
+
+  // Pozlar: açılışta yan yana, sahnede zincir gibi birbirine geçmiş
+  const POSE = {
+    hero: { a: { p: [-0.98, 0, 0], r: [1.15, 0, 0.35] }, b: { p: [0.98, 0, 0], r: [1.25, 0, -0.35] } },
+    lock: { a: { p: [-0.5, 0, 0], r: [Math.PI / 2, 0, 0] }, b: { p: [0.5, 0, 0], r: [0, 0, 0] } }
+  };
+
+  /* ---------- Nişan kurdelesi ---------- */
+  const SEG = 56;
+  const ribGeo = new THREE.BufferGeometry();
+  const ribPos = new Float32Array((SEG + 1) * 2 * 3);
+  ribGeo.setAttribute("position", new THREE.BufferAttribute(ribPos, 3));
+  const idx = [];
+  for (let i = 0; i < SEG; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  ribGeo.setIndex(idx);
+  const ribMat = new THREE.MeshPhysicalMaterial({
+    color: 0xc2203a, roughness: 0.36, metalness: 0.15, sheen: 1, sheenColor: 0xff8fa0,
+    side: THREE.DoubleSide, transparent: true
+  });
+  const ribbon = new THREE.Mesh(ribGeo, ribMat);
+  ribbon.frustumCulled = false;
+  root.add(ribbon);
+
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), c1 = new THREE.Vector3(), c2 = new THREE.Vector3();
+  const pt = new THREE.Vector3(), pt2 = new THREE.Vector3(), tan = new THREE.Vector3();
+  const side = new THREE.Vector3(), bin = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  function bez(u, out) {
+    const m = 1 - u;
+    return out.set(0, 0, 0)
+      .addScaledVector(vA, m * m * m).addScaledVector(c1, 3 * m * m * u)
+      .addScaledVector(c2, 3 * m * u * u).addScaledVector(vB, u * u * u);
+  }
+  function updateRibbon(t) {
+    vA.set(0, 0, R).applyEuler(ringA.rotation).add(ringA.position);
+    vB.set(0, 0, R).applyEuler(ringB.rotation).add(ringB.position);
+    const sag = 0.85 + Math.sin(t * 0.8) * 0.05;
+    c1.copy(vA).add(pt.set(0.25 + Math.sin(t * 0.6) * 0.12, -sag, 0.35));
+    c2.copy(vB).add(pt.set(-0.25 + Math.sin(t * 0.7 + 1) * 0.12, -sag, 0.35));
+    for (let i = 0; i <= SEG; i++) {
+      const u = i / SEG;
+      bez(u, pt); bez(Math.min(1, u + 0.01), pt2);
+      if (u >= 0.99) { bez(0.98, tan); tan.subVectors(pt, tan); } else tan.subVectors(pt2, pt);
+      tan.normalize();
+      side.crossVectors(tan, Z).normalize();
+      bin.crossVectors(tan, side);
+      const tw = Math.sin(u * Math.PI * 2.2 + t * 0.5) * 1.0;
+      side.multiplyScalar(Math.cos(tw)).addScaledVector(bin, Math.sin(tw)).multiplyScalar(0.055);
+      const k = i * 6;
+      ribPos[k] = pt.x + side.x; ribPos[k + 1] = pt.y + side.y; ribPos[k + 2] = pt.z + side.z;
+      ribPos[k + 3] = pt.x - side.x; ribPos[k + 4] = pt.y - side.y; ribPos[k + 5] = pt.z - side.z;
+    }
+    ribGeo.attributes.position.needsUpdate = true;
+    ribGeo.computeVertexNormals();
+  }
+
+  /* ---------- Birleşme anındaki ışıltı ---------- */
+  function glowTexture() {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d"), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grd.addColorStop(0, "rgba(255,244,214,1)"); grd.addColorStop(0.25, "rgba(255,214,140,.55)");
+    grd.addColorStop(1, "rgba(255,200,120,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTexture(), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0
+  }));
+  root.add(flare);
+
+  /* ---------- Altın tozu ---------- */
+  const DUST = 420;
+  const dPos = new Float32Array(DUST * 3), dPhase = new Float32Array(DUST), dSize = new Float32Array(DUST);
+  for (let i = 0; i < DUST; i++) {
+    dPos[i * 3] = (Math.random() - 0.5) * 16;
+    dPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+    dPos[i * 3 + 2] = -7 + Math.random() * 10;
+    dPhase[i] = Math.random() * 6.283; dSize[i] = 0.4 + Math.random() * 1.2;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  dustGeo.setAttribute("aPhase", new THREE.BufferAttribute(dPhase, 1));
+  dustGeo.setAttribute("aSize", new THREE.BufferAttribute(dSize, 1));
+  const dustMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPx: { value: 60 }, uScroll: { value: 0 } },
+    vertexShader: `
+      attribute float aPhase; attribute float aSize;
+      uniform float uTime; uniform float uPx; uniform float uScroll;
+      varying float vA;
+      void main() {
+        vec3 p = position;
+        p.y = mod(p.y + uTime * 0.07 * aSize + uScroll * (0.4 + aSize * 0.5) + 5.0, 10.0) - 5.0;
+        p.x += sin(uTime * 0.22 + aPhase) * 0.18;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = aSize * uPx / -mv.z;
+        vA = 0.25 + 0.75 * abs(sin(uTime * 0.8 + aPhase));
+      }`,
+    fragmentShader: `
+      varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.5, 0.0, d);
+        gl_FragColor = vec4(vec3(1.0, 0.82, 0.5), a * a * vA);
+      }`
+  });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  dust.frustumCulled = false;
+  scene.add(dust);
+
+  /* ---------- Süzülen yapraklar ---------- */
+  const PETALS = 44;
+  const pg = new THREE.PlaneGeometry(0.2, 0.26, 6, 6);
+  { const p = pg.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), v = y / 0.26 + 0.5;
+      const w = Math.pow(Math.sin(Math.PI * Math.min(1, v * 0.85 + 0.08)), 0.7);
+      p.setX(i, x * w);
+      p.setZ(i, (x * w) * (x * w) * 6 + (v - 0.5) * (v - 0.5) * 0.25);
+    }
+    pg.computeVertexNormals(); }
+  const petalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+  const petals = new THREE.InstancedMesh(pg, petalMat, PETALS);
+  const seed = [], tint = new THREE.Color(), dummy = new THREE.Object3D();
+  for (let i = 0; i < PETALS; i++) {
+    seed.push({ x: (Math.random() - 0.5) * 12, y: Math.random() * 10, z: -5 + Math.random() * 7,
+      v: 0.12 + Math.random() * 0.2, s: 0.6 + Math.random() * 0.9, ph: Math.random() * 6.283, sp: 0.3 + Math.random() * 0.7 });
+    tint.setHSL(0.97 + Math.random() * 0.05, 0.55, 0.72 + Math.random() * 0.14);
+    petals.setColorAt(i, tint);
+  }
+  petals.frustumCulled = false;
+  scene.add(petals);
+  function updatePetals(t, scroll) {
+    for (let i = 0; i < PETALS; i++) {
+      const s = seed[i];
+      const y = 5 - ((s.y + t * s.v + scroll * 1.2 * s.s) % 10 + 10) % 10;
+      dummy.position.set(s.x + Math.sin(t * 0.4 * s.sp + s.ph) * 0.6, y, s.z);
+      dummy.rotation.set(t * s.sp + s.ph, t * 0.6 * s.sp, s.ph + Math.sin(t * s.sp) * 0.8);
+      dummy.scale.setScalar(s.s);
+      dummy.updateMatrix();
+      petals.setMatrixAt(i, dummy.matrix);
+    }
+    petals.instanceMatrix.needsUpdate = true;
+  }
+
+  /* ---------- Dokununca saçılan kalpler ---------- */
+  const HEARTS = 56;
+  const hs = new THREE.Shape();
+  for (let i = 0; i <= 40; i++) {
+    const a = i / 40 * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(a), 3);
+    const y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+    if (i === 0) hs.moveTo(x / 16, y / 16); else hs.lineTo(x / 16, y / 16);
+  }
+  const hg = new THREE.ExtrudeGeometry(hs, { depth: 0.35, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.12, bevelSegments: 3 });
+  hg.center(); hg.scale(0.11, 0.11, 0.11);
+  const hearts = new THREE.InstancedMesh(hg,
+    new THREE.MeshPhysicalMaterial({ color: 0xd62246, roughness: 0.25, metalness: 0.25, clearcoat: 1 }), HEARTS);
+  hearts.frustumCulled = false;
+  const hState = [];
+  const hd = new THREE.Object3D();
+  for (let i = 0; i < HEARTS; i++) {
+    hState.push({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), r: 0, rv: 0, s: 1 });
+    hd.scale.setScalar(0); hd.updateMatrix(); hearts.setMatrixAt(i, hd.matrix);
+  }
+  scene.add(hearts);
+  let hNext = 0;
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+  const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1.5);
+  window.addEventListener("click", (e) => {
+    if (still || e.target.closest("a, button, input, select, textarea, label, .track, .music, .intro")) return;
+    ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    if (!ray.ray.intersectPlane(zPlane, hit)) return;
+    for (let k = 0; k < 7; k++) {
+      const h = hState[hNext]; hNext = (hNext + 1) % HEARTS;
+      const a = Math.random() * Math.PI * 2, sp = 0.5 + Math.random() * 0.9;
+      h.life = 1; h.p.copy(hit);
+      h.v.set(Math.cos(a) * sp, Math.sin(a) * sp + 0.6, (Math.random() - 0.5) * 0.8);
+      h.r = Math.random() * 6.28; h.rv = (Math.random() - 0.5) * 5; h.s = 0.6 + Math.random() * 0.9;
+    }
+  });
+  function updateHearts(dt) {
+    for (let i = 0; i < HEARTS; i++) {
+      const h = hState[i];
+      if (h.life <= 0) continue;
+      h.life -= dt / 1.7;
+      h.v.multiplyScalar(1 - dt * 1.2); h.v.y += dt * 0.5;
+      h.p.addScaledVector(h.v, dt); h.r += h.rv * dt;
+      hd.position.copy(h.p); hd.rotation.set(0, h.r, Math.sin(h.r) * 0.3);
+      hd.scale.setScalar(h.life > 0 ? h.s * Math.sin(Math.PI * Math.min(1, h.life * 1.15)) : 0);
+      hd.updateMatrix(); hearts.setMatrixAt(i, hd.matrix);
+    }
+    hearts.instanceMatrix.needsUpdate = true;
+  }
+
+  /* ---------- Boyut ---------- */
+  let viewW = 1, viewH = 1, unit = 1, wide = true;
+  function resize() {
+    const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    viewH = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    viewW = viewH * camera.aspect;
+    unit = Math.min(1, viewW / 4.5);
+    wide = w >= 900;
+    dustMat.uniforms.uPx.value = h * 0.075;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  /* ---------- İmleç ---------- */
+  const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
+  window.addEventListener("pointermove", (e) => {
+    ptr.x = e.clientX / window.innerWidth * 2 - 1;
+    ptr.y = e.clientY / window.innerHeight * 2 - 1;
+  }, { passive: true });
+
+  // Sürükleyince yüzükler döner
+  let dragV = 0, dragRot = 0, lastX = null;
+  window.addEventListener("pointerdown", (e) => { lastX = e.clientX; }, { passive: true });
+  window.addEventListener("pointermove", (e) => {
+    if (lastX === null || (e.pointerType === "mouse" && !e.buttons)) return;
+    dragV += (e.clientX - lastX) * 0.0035; lastX = e.clientX;
+  }, { passive: true });
+  ["pointerup", "pointercancel"].forEach((ev) => window.addEventListener(ev, () => { lastX = null; }, { passive: true }));
+
+  /* ---------- Kaydırma + çizim ---------- */
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a + (b - a) * t;
+  function pose(mesh, from, to, t) {
+    mesh.position.set(mix(from.p[0], to.p[0], t), mix(from.p[1], to.p[1], t), mix(from.p[2], to.p[2], t));
+    mesh.rotation.set(mix(from.r[0], to.r[0], t), mix(from.r[1], to.r[1], t), mix(from.r[2], to.r[2], t));
+  }
+
+  const clock = new THREE.Clock();
+  let spin = 0, time = 0, lockS = 0, restS = 0, first = true;
+  function frame() {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (!still) time += dt;
+
+    const vh = window.innerHeight;
+    const rect = stage.getBoundingClientRect();
+    const ps = clamp01((vh * 0.55 - rect.top) / (rect.height - vh * 0.45));   // sahne ilerlemesi
+    const pr = clamp01((vh * 0.75 - rect.bottom) / (vh * 0.5));                  // sahneden sonrası
+    const lockT = smooth(0.12, 0.72, ps);
+    const restT = smooth(0, 1, pr);
+    // kaydırmayı yumuşat
+    const k = first ? 1 : 1 - Math.pow(0.0015, dt);
+    lockS += (lockT - lockS) * k; restS += (restT - restS) * k; first = false;
+    const w = lockS, rs = restS;
+    pin.style.setProperty("--lock", (smooth(0.55, 1, w) * (1 - rs)).toFixed(3));
+
+    pose(ringA, POSE.hero.a, POSE.lock.a, w);
+    pose(ringB, POSE.hero.b, POSE.lock.b, w);
+    const idle = 1 - w;
+    ringA.position.y += Math.sin(time * 0.9) * 0.07 * idle;
+    ringB.position.y += Math.sin(time * 0.9 + 1.7) * 0.07 * idle;
+    ringA.rotation.x += Math.sin(time * 0.6) * 0.12 * idle;
+    ringB.rotation.x += Math.sin(time * 0.6 + 2.1) * 0.12 * idle;
+    ringA.rotation.z += Math.sin(time * 0.45) * 0.1 * idle;
+    ringB.rotation.z -= Math.sin(time * 0.45 + 1) * 0.1 * idle;
+
+    if (!still) spin += dt * 0.55 * w;
+    if (spin > Math.PI) spin -= Math.PI * 2;
+    ptr.sx += (ptr.x - ptr.sx) * 0.05; ptr.sy += (ptr.y - ptr.sy) * 0.05;
+
+    const restX = wide ? viewW * 0.3 : 0;
+    const restY = wide ? 0.15 : viewH * 0.34;
+    const restZ = wide ? -1.5 : -5;
+    root.position.set(mix(0, restX, rs), mix(mix(wide ? 0.25 : -0.1, 0.3, w), restY, rs), mix(0, restZ, rs));
+    root.scale.setScalar(unit * mix(mix(wide ? 0.72 : 1, 1.2, w), 0.8, rs));
+    dragRot += dragV; dragV *= 0.92;
+    root.rotation.set(0.32 * w + ptr.sy * 0.18, spin * w + (still ? 0.6 * w : 0) + ptr.sx * 0.3 + dragRot, 0.22 * w);
+
+    const ribVis = 1 - smooth(0.25, 0.6, w);
+    ribbon.visible = ribVis > 0.01;
+    if (ribbon.visible) { ribMat.opacity = ribVis; updateRibbon(time); }
+
+    const bell = Math.exp(-Math.pow((w - 0.9) / 0.09, 2)) * (1 - rs);
+    flare.material.opacity = bell * 0.9;
+    flare.scale.setScalar(2 + bell * 4.5);
+
+    const scroll = window.scrollY / Math.max(1, vh);
+    dustMat.uniforms.uTime.value = time;
+    dustMat.uniforms.uScroll.value = scroll;
+    updatePetals(time, scroll * 0.5);
+    camera.position.x = ptr.sx * 0.25; camera.position.y = -ptr.sy * 0.15;
+    camera.lookAt(0, 0, 0);
+
+    updateHearts(dt);
+    renderer.render(scene, camera);
+  }
+  frame();
+} catch (err) {
+  // WebGL yoksa sayfa sade haliyle çalışmaya devam eder
+  canvas.style.display = "none";
+  console.warn("3B sahne açılamadı:", err);
+}
+</script>
+
+<!-- Sayfa yeniden yüklendiğinde formda yazılanları geri koyar (yalnızca Claude önizlemesinde etkindir) -->
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

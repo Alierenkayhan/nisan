@@ -9,6 +9,15 @@
 <!-- Bağlantı önizlemesi (WhatsApp vb.). İsim/tarih değişirse burayı da güncelleyin. -->
 <meta name="description" content="Elif &amp; Ali Eren nişanlanıyor. 23 Ocak 2027, Cumartesi. Sizi de aramızda görmek isteriz.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Elif &amp; Ali Eren">
+<meta property="og:url" content="https://alierenkayhan.github.io/nisan/">
+<meta property="og:image" content="https://alierenkayhan.github.io/nisan/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Elif ve Ali Eren">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Elif &amp; Ali Eren • Nişan davetiyesi">
 <meta property="og:description" content="23 Ocak 2027, Cumartesi. Sizi de aramızda görmek isteriz.">
 
@@ -199,6 +208,7 @@ main { position: relative; z-index: 1; }
 .btn.quiet { background: transparent; color: var(--gold); }
 .btn:hover { transform: translateY(-2px); background: var(--ivory); border-color: var(--ivory); color: var(--night); }
 .btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn.off { opacity: .45; pointer-events: none; cursor: default; }
 :focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
 
 form { display: grid; gap: .9rem; }
@@ -450,7 +460,7 @@ footer {
       <h2>Günü takviminize ekleyin</h2>
       <p data-f="whenLine"></p>
       <div class="actions">
-        <a class="btn" id="ics-btn" download="nisan.ics" hidden>Takvime ekle (iPhone / Android)</a>
+        <a class="btn" id="ics-btn" href="nisan.ics" hidden>Takvime ekle (iPhone / Android)</a>
         <a class="btn quiet" id="gcal-btn" target="_blank" rel="noopener noreferrer">Google Takvim (web)</a>
       </div>
     </div>
@@ -534,7 +544,7 @@ const INVITE = {
   venue: "",                                  // mekan adı (boşsa "yakında duyurulacak" yazar)
   address: "",                                // açık adres
   transportNote: "",                          // ulaşım notu, örn. "M12 metro hattıyla gelebilirsiniz."
-  siteUrl: "",                                // sitenin adresi (WhatsApp paylaşımında kullanılır; boşsa sayfanın kendi adresi)
+  siteUrl: "https://alierenkayhan.github.io/nisan/",                                // sitenin adresi (WhatsApp paylaşımında kullanılır; boşsa sayfanın kendi adresi)
   songId: "mpohX_R0f2I",                      // şarkımız: YouTube video kimliği
   songFile: "",                               // elinizde şarkının dosyası varsa adı, örn. "sarki.mp3" (YouTube yerine bu çalar)
   // Doldurunca sayfada kendiliğinden görünür; boş kalırsa bölüm hiç çıkmaz.
@@ -546,7 +556,7 @@ const INVITE = {
   program: [],   // örn. { when: "19:00", what: "Karşılama" }
   contacts: [],  // örn. { what: "Elif", phone: "+90 5xx xxx xx xx" }
   // Katılım formu için Google Apps Script web uygulaması adresi (…/exec). Boşsa form gönderim yapmaz.
-  rsvpUrl: ""
+  rsvpUrl: "https://script.google.com/macros/s/AKfycbwqJsdSFiW-nww6glrU5C8K2jzW2vasuRXKUMlf386eJ41cKGHyRZB9ODfhJp_gatdLVQ/exec"
 };
 
 (function () {
@@ -598,8 +608,10 @@ const INVITE = {
       "Yol tarifi ve çevredeki otoparklar için aşağıdaki bağlantıları kullanabilirsiniz.";
   } else {
     document.getElementById("venue-actions").hidden = true;
-    document.getElementById("transport-actions").hidden = true;
-    transportText.textContent = "Mekan belli olunca yol tarifi, otopark ve harita bağlantıları burada olacak.";
+    document.querySelectorAll("#transport-actions a").forEach((a) => {
+      a.removeAttribute("href"); a.classList.add("off"); a.setAttribute("aria-disabled", "true");
+    });
+    transportText.textContent = "Mekan belli olunca bu bağlantılar açılacak.";
   }
 
   const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
@@ -613,24 +625,19 @@ const INVITE = {
     "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
     "&dates=" + when + (place ? "&location=" + q : "") + "&ctz=Europe/Istanbul";
 
-  // Takvim dosyası: gömülü önizlemelerde indirme çalışmadığı için yalnızca sayfa kendi başına açıkken gösterilir.
+  // Takvim dosyası (nisan.ics) sitenin yanında durur; telefonda doğrudan takvim uygulamasını açar.
+  // Tarih, saat veya mekan değişirse nisan.ics dosyası da güncellenmelidir.
+  // Gömülü önizlemelerde dosya açılamadığı için düğme yalnızca sayfa kendi adresindeyken görünür.
   let framed = true; try { framed = window.self !== window.top; } catch (e) {}
-  if (!framed) {
-    const esc = (t) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//nisan//TR", "BEGIN:VEVENT",
-      "UID:nisan-" + stamp(start), "DTSTAMP:" + stamp(new Date()),
-      INVITE.time ? "DTSTART:" + stamp(start) : "DTSTART;VALUE=DATE:" + day,
-      INVITE.time ? "DTEND:" + stamp(end) : "DTEND;VALUE=DATE:" + next,
-      "SUMMARY:" + esc(title)].concat(place ? ["LOCATION:" + esc(place)] : [], ["END:VEVENT", "END:VCALENDAR"]).join("\r\n");
-    const a = document.getElementById("ics-btn");
-    a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
-    a.hidden = false;
-  }
+  if (!framed) document.getElementById("ics-btn").hidden = false;
 
   /* WhatsApp'ta paylaş */
   const url = INVITE.siteUrl || (framed ? "" : location.href.split("#")[0]);
   link("wa-btn", "https://wa.me/?text=" + encodeURIComponent(
-    couple + " nişanlanıyor! " + values.whenLine + (url ? "\n" + url : "")));
+    "💍 " + couple + " nişanlanıyor!\n\n" +
+    "🗓 " + values.whenLine + "\n" +
+    (INVITE.venue ? "📍 " + INVITE.venue + "\n" : "") +
+    "\nSizi de aramızda görmek isteriz." + (url ? "\nDavetiyemiz: " + url : "")));
 
   /* Fotoğraf: imleçle hafifçe eğilir, sağ tık ve sürükleme kapalı */
   const photo = document.getElementById("photo");
